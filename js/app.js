@@ -215,6 +215,7 @@ function renderKpis() {
   const incomplete = rows.filter((r) => r.incomplete);
   const med = median(compared.map((r) => r.markup));
   const widened = compared.filter((r) => r.spreadChg != null && r.spreadChg > 1).length;
+  const narrowed = compared.filter((r) => r.spreadChg != null && r.spreadChg < -1).length;
   const top = [...compared].sort((a, b) => b.markup - a.markup)[0];
   const meat = rows.find((r) => r.name.startsWith("Yхрийн мах, ястай"));
 
@@ -851,6 +852,7 @@ async function loadData() {
 }
 
 async function init() {
+  if (typeof Chart === "undefined") throw new Error("Chart.js алга");
   chartTheme();
   DATA = await loadData();
   rows = buildRows();
@@ -866,4 +868,6 @@ async function init() {
 
 init().catch((err) => {
   console.error(err);
+  const el = document.getElementById("kpiGrid");
+  if (el && !el.innerHTML) el.textContent = "Ачааллахад алдаа гарлаа.";
 });
