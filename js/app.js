@@ -52,7 +52,9 @@ let sortDir = -1;
 
 function niceName(name) {
   if (SHORT[name]) return SHORT[name];
-  return name.replace(/^Yхрийн/, "Үхрийн");
+  const s = String(name).replace(/^Yхрийн/, "Үхрийн");
+  const cut = s.split(",")[0].trim();
+  return cut || s;
 }
 
 function monthLabel(ym) {
@@ -128,12 +130,18 @@ function buildRows() {
     const mk = pair ? ((pair.c / pair.p) - 1) * 100 : null;
     const gap = pair ? pair.c - pair.p : null;
     const mk12 = pair && pair.i >= 12 ? markupAt(p.cpi, p.ppi, pair.i - 12) : null;
+    const cpiMonths = p.cpiMonths ?? p.cpi.filter((v) => v != null).length;
+    const ppiMonths = p.ppiMonths ?? p.ppi.filter((v) => v != null).length;
     return {
       idx,
       name: p.name,
       short: niceName(p.name),
       category: p.category,
       hasPpi: p.hasPpi,
+      hasCpi: p.hasCpi,
+      cpiMonths,
+      ppiMonths,
+      incomplete: !p.hasCpi || !p.hasPpi,
       cpi: lc ? lc.v : null,
       ppi: lp ? lp.v : null,
       gap,
@@ -223,6 +231,7 @@ function openProduct(idx) {
 
 function renderKpis() {
   const compared = rows.filter((r) => r.markup != null);
+  const incomplete = rows.filter((r) => r.incomplete);
   const med = median(compared.map((r) => r.markup));
   const above = compared.filter((r) => r.markup > 0).length;
   const widened = compared.filter((r) => r.spreadChg != null && r.spreadChg > 1).length;
@@ -234,7 +243,7 @@ function renderKpis() {
     {
       label: "Харьцуулсан бараа",
       value: `${compared.length}`,
-      sub: `нийт ${rows.length} нэр · ногоо 5-д ҮҮИ алга`,
+      sub: `нийт ${rows.length} нэр` + (incomplete.length ? ` · ${incomplete.length} нэр дутуу` : ""),
     },
     {
       label: "Медиан зөрүү",
@@ -280,9 +289,15 @@ function renderBriefing() {
   const meatCpiYoy = meat?.cpiYoy;
   const meatPpiYoy = meat?.ppiYoy;
   const last = monthLabel(DATA.months[DATA.months.length - 1]);
+  const incomplete = rows.filter((r) => r.incomplete);
   document.getElementById("briefingMeta").textContent =
-    `${DATA.months[0].replace("-", ".")}–${last} · ${compared.length} барааг харьцуулсан · нэгж: төгрөг`;
+    `${DATA.months[0].replace("-", ".")}–${last} · ${compared.length} барааг харьцуулсан` +
+    (incomplete.length ? ` · ${incomplete.length} нэр дээр үнэ дутуу` : "") +
+    ` · нэгж: төгрөг`;
   const topStr = tops.map((t) => `${t.short} (${fmtPct(t.markup)})`).join(", ");
+  const missNote = incomplete.length
+    ? ` ${incomplete.length} бараанд үнэ хараахан ороогүй — Excel-д нөхөхөд график автоматаар нэмэгдэнэ.`
+    : "";
   document.getElementById("briefingText").innerHTML =
     `${last}-д харьцуулсан барааны <b>медиа зөрүү ${fmtPct(med)}</b>. ` +
     `Зах зээлийн үнэ үйлдвэрлэгчээс хамгийн ихээр ${topStr} дээр өндөр. ` +
@@ -290,7 +305,8 @@ function renderBriefing() {
       ? `Үхрийн ястай махны зөрүү <b>${fmtPct(meat.markup)}</b> (зах ${fmtMnt(meat.cpi)}₮, үйлдвэрлэгч ${fmtMnt(meat.ppi)}₮` +
         (meatCpiYoy != null ? `; зах зээл жилийн ${fmtPct(meatCpiYoy)}, үйлдвэрлэгч ${fmtPct(meatPpiYoy)}` : "") +
         `).`
-      : "");
+      : "") +
+    missNote;
 }
 
 function renderOverview() {
@@ -484,6 +500,40 @@ function renderOverview() {
     charts[`spark-${name}`] = c;
     el.addEventListener("click", () => openProduct(r.idx));
   });
+
+  renderMissing();
+}
+
+function missWhy(r) {
+  const parts = [];
+  if (!r.hasCpi) parts.push("зах зээлийн үнэ алга");
+  else if (r.cpiMonths < DATA.months.length) parts.push(`зах ${r.cpiMonths}/${DATA.months.length} сар`);
+  if (!r.hasPpi) parts.push("үйлдвэрлэгчийн үнэ алга");
+  else if (r.ppiMonths < DATA.months.length) parts.push(`үйлдв. ${r.ppiMonths}/${DATA.months.length} сар`);
+  return parts.join(" · ");
+}
+
+function renderMissing() {
+  const card = document.getElementById("missingCard");
+  const box = document.getElementById("missingList");
+  const miss = rows.filter((r) => r.incomplete);
+  if (!miss.length) {
+    card.hidden = true;
+    box.innerHTML = "";
+    return;
+  }
+  card.hidden = false;
+  box.innerHTML = miss
+    .map(
+      (r) => `<button type="button" class="miss" data-idx="${r.idx}">
+        <span class="n">${r.short}</span>
+        <span class="w">${missWhy(r)}</span>
+      </button>`
+    )
+    .join("");
+  box.querySelectorAll(".miss").forEach((btn) => {
+    btn.addEventListener("click", () => openProduct(+btn.dataset.idx));
+  });
 }
 
 function fillProductSelect() {
@@ -493,7 +543,10 @@ function fillProductSelect() {
     .map((p, i) => ({ p, i }))
     .filter((x) => cat === "Бүгд" || x.p.category === cat);
   sel.innerHTML = list
-    .map((x) => `<option value="${x.i}">${niceName(x.p.name)}</option>`)
+    .map((x) => {
+      const gap = !x.p.hasCpi || !x.p.hasPpi ? " (дутуу)" : "";
+      return `<option value="${x.i}">${niceName(x.p.name)}${gap}</option>`;
+    })
     .join("");
   if (![...sel.options].some((o) => +o.value === selected)) {
     selected = list[0] ? list[0].i : 0;
@@ -668,7 +721,9 @@ function renderProduct() {
 
 function renderTrends() {
   const months = DATA.months.map(monthLabel);
-  const paired = DATA.products.filter((p) => p.hasPpi);
+  const paired = DATA.products.filter((p) => p.hasPpi && p.hasCpi);
+  const hint = document.getElementById("avgIndexHint");
+  if (hint) hint.textContent = `хоёр үнэтэй ${paired.length} барааны дундаж`;
   const avgCpi = DATA.months.map((_, i) => {
     const xs = paired.map((p) => indexSeries(p.cpi)[i]).filter((v) => v != null);
     return xs.length ? xs.reduce((s, v) => s + v, 0) / xs.length : null;
@@ -831,8 +886,9 @@ function renderTable() {
   document.querySelector("#allTable tbody").innerHTML = sorted
     .map((r) => {
       const mkCls = r.markup == null ? "flat" : r.markup >= 0 ? "up" : "down";
+      const st = r.incomplete ? ` <span class="status-pill">дутуу</span>` : "";
       return `<tr data-idx="${r.idx}">
-        <td>${r.short}</td>
+        <td>${r.short}${st}</td>
         <td>${r.category}</td>
         <td class="num">${fmtMnt(r.cpi)}</td>
         <td class="num">${r.ppi != null ? fmtMnt(r.ppi) : "—"}</td>
@@ -961,10 +1017,11 @@ function bindUi() {
 
   const chips = document.getElementById("productChips");
   chips.innerHTML = DATA.products
-    .map(
-      (p, i) =>
-        `<button type="button" class="chip${i === selected ? " active" : ""}" data-idx="${i}">${niceName(p.name)}</button>`
-    )
+    .map((p, i) => {
+      const miss = !p.hasCpi || !p.hasPpi ? " incomplete" : "";
+      const on = i === selected ? " active" : "";
+      return `<button type="button" class="chip${on}${miss}" data-idx="${i}">${niceName(p.name)}</button>`;
+    })
     .join("");
   chips.addEventListener("click", (e) => {
     const btn = e.target.closest(".chip");

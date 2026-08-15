@@ -1,6 +1,7 @@
 window.PRICE_DATA = {
   "title": "Гол нэрийн барааны зах зээлийн болон үйлдвэрлэгчийн үнэ",
-  "sourceNote": "Хэрэглээний үнэ (зах зээл) ба үйлдвэрлэгчийн үнэ. Нэгж: төгрөг.",
+  "sourceNote": "Хэрэглээний үнэ (зах зээл) ба үйлдвэрлэгчийн үнэ. Нэгж: төгрөг. Хоосон нүд = дараа нөхнө.",
+  "sourceFile": "D:\\CPI VS PPI.xlsx",
   "updated": "2026-07",
   "months": [
     "2024-01",
@@ -106,7 +107,9 @@ window.PRICE_DATA = {
         2280.45
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Гурил, дээд зэрэг, савласан, 1 кг",
@@ -178,7 +181,9 @@ window.PRICE_DATA = {
         3200.0
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Гурил, 1-р зэрэг, савласан,  1 кг",
@@ -250,7 +255,9 @@ window.PRICE_DATA = {
         2370.0
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Гурил, 2-р зэрэг, савласан, 1 кг",
@@ -322,7 +329,9 @@ window.PRICE_DATA = {
         1770.0
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Талх, зүсээгүй, ууттай, \"Атар талх\", 600 гр, 1 ш",
@@ -394,7 +403,9 @@ window.PRICE_DATA = {
         2500.0
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Талх, зүссэн, ууттай, \"Мишээл\", 600 гр, 1 ш",
@@ -466,7 +477,9 @@ window.PRICE_DATA = {
         3350.0
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Талх, ууттай, \"Хөх тарианы хар талх \" 300 гр, 1 ш",
@@ -538,7 +551,9 @@ window.PRICE_DATA = {
         2300.0
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Yхрийн мах, ястай, 1 кг",
@@ -610,7 +625,9 @@ window.PRICE_DATA = {
         26227.0
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Yхрийн мах, гуяны цул, 1 кг",
@@ -682,7 +699,9 @@ window.PRICE_DATA = {
         33000.0
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Хонины мах, ястай, 1 кг",
@@ -754,7 +773,9 @@ window.PRICE_DATA = {
         24169.0
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Ямааны мах, ястай, 1 кг",
@@ -826,7 +847,9 @@ window.PRICE_DATA = {
         17500.0
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Адууны мах, ястай, 1 кг",
@@ -898,7 +921,9 @@ window.PRICE_DATA = {
         17000.0
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Сүү, үнээний, задгай, 1 л",
@@ -970,7 +995,9 @@ window.PRICE_DATA = {
         null
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 30
     },
     {
       "name": "Сүү, ууттай, \"Элекстра\" 500 гр, 1 уут",
@@ -1042,7 +1069,9 @@ window.PRICE_DATA = {
         2000.0
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Сүү, хайрцагтай, \"Миний монгол\", 1 л",
@@ -1114,7 +1143,9 @@ window.PRICE_DATA = {
         4500.0
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Тараг, ууттай, \"Цөцгийтэй\", 1 уут",
@@ -1186,7 +1217,9 @@ window.PRICE_DATA = {
         4500.0
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Өндөг, 1 ш, энгийн",
@@ -1258,7 +1291,9 @@ window.PRICE_DATA = {
         455.81
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Ургамлын тос, савласан, 1 л",
@@ -1330,7 +1365,9 @@ window.PRICE_DATA = {
         5735.15
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Цөцгийн тос, боодолтой, 82% тослогтой, 200 гр",
@@ -1402,7 +1439,9 @@ window.PRICE_DATA = {
         9500.0
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Алим, 1кг, импорт",
@@ -1474,7 +1513,9 @@ window.PRICE_DATA = {
         2851.74
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Бөөрөнхий байцай, 1кг",
@@ -1546,7 +1587,9 @@ window.PRICE_DATA = {
         null
       ],
       "hasPpi": false,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 0
     },
     {
       "name": "Лууван,1 кг",
@@ -1618,7 +1661,9 @@ window.PRICE_DATA = {
         null
       ],
       "hasPpi": false,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 0
     },
     {
       "name": "Хүрэн манжин,1 кг",
@@ -1690,7 +1735,9 @@ window.PRICE_DATA = {
         null
       ],
       "hasPpi": false,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 0
     },
     {
       "name": "Бөөрөнхий сонгино, 1 кг",
@@ -1762,7 +1809,9 @@ window.PRICE_DATA = {
         null
       ],
       "hasPpi": false,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 0
     },
     {
       "name": "Төмс, 1кг, Монгол",
@@ -1834,7 +1883,9 @@ window.PRICE_DATA = {
         null
       ],
       "hasPpi": false,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 0
     },
     {
       "name": "Элсэн чихэр, ууттай, 1 кг",
@@ -1906,7 +1957,9 @@ window.PRICE_DATA = {
         2080.72
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Гүрж ногоон цай, пакеттай,  90 гр, энгийн, 1 уут",
@@ -1978,7 +2031,9 @@ window.PRICE_DATA = {
         3100.0
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Бензин, А-92, 1 литр",
@@ -2050,7 +2105,9 @@ window.PRICE_DATA = {
         2595.69
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
     },
     {
       "name": "Дизелийн түлш, 1 литр",
@@ -2122,7 +2179,46 @@ window.PRICE_DATA = {
         3469.87
       ],
       "hasPpi": true,
-      "hasCpi": true
+      "hasCpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 31
+    }
+  ],
+  "missing": [
+    {
+      "name": "Бөөрөнхий байцай, 1кг",
+      "needCpi": false,
+      "needPpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 0
+    },
+    {
+      "name": "Лууван,1 кг",
+      "needCpi": false,
+      "needPpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 0
+    },
+    {
+      "name": "Хүрэн манжин,1 кг",
+      "needCpi": false,
+      "needPpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 0
+    },
+    {
+      "name": "Бөөрөнхий сонгино, 1 кг",
+      "needCpi": false,
+      "needPpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 0
+    },
+    {
+      "name": "Төмс, 1кг, Монгол",
+      "needCpi": false,
+      "needPpi": true,
+      "cpiMonths": 31,
+      "ppiMonths": 0
     }
   ]
 };

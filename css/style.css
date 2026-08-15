@@ -509,6 +509,39 @@ table.data tbody tr { cursor: pointer; }
 }
 .legend-notes li { padding: 0.15rem 0; }
 
+.missing-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.miss {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 160px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 12px;
+  border: 1px dashed rgba(245, 193, 108, 0.42);
+  background: rgba(245, 193, 108, 0.08);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.miss:hover { border-color: var(--accent); background: rgba(245, 193, 108, 0.14); }
+.miss .n { font-size: 0.84rem; font-weight: 650; }
+.miss .w { font-size: 0.72rem; color: var(--warn); }
+.chip.incomplete { border-style: dashed; border-color: rgba(245, 193, 108, 0.45); }
+.status-pill {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(245, 193, 108, 0.14);
+  color: #f5c16c;
+}
+
 .heat-wrap { overflow: auto; max-width: 100%; }
 .heat {
   border-collapse: collapse;

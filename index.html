@@ -93,6 +93,11 @@
         </div>
       </div>
 
+      <div class="card" id="missingCard" hidden>
+        <h2>Үнэ нөхөхөөр хүлээгдэж буй <span class="hint">Excel-д нөхөөд шинэчлэх.bat дар — график автоматаар орно</span></h2>
+        <div class="missing-list" id="missingList"></div>
+      </div>
+
       <div class="card">
         <h2>Гол нэрүүд · сүүлийн түвшин</h2>
         <div class="spark-grid" id="sparkGrid"></div>
@@ -135,7 +140,7 @@
     <section class="panel" id="panel-trend">
       <div class="grid-2">
         <div class="card">
-          <h2>Дундаж индекс (2024.01 = 100) <span class="hint">харьцуулсан 24 барааны дундаж</span></h2>
+          <h2>Дундаж индекс (2024.01 = 100) <span class="hint" id="avgIndexHint">хоёр үнэтэй барааны дундаж</span></h2>
           <div class="chart-box lg"><canvas id="chartAvgIndex"></canvas></div>
         </div>
         <div class="card">
@@ -182,7 +187,7 @@
         <b>Зах зээлийн үнэ</b> — хэрэглээний үнэ (ХҮИ-ийн судалгааны дундаж).
         <b>Үйлдвэрлэгчийн үнэ</b> — үйлдвэрлэгчээс гарч буй үнэ.
         Зөрүү % = (зах зээл − үйлдвэрлэгч) / үйлдвэрлэгч × 100.
-        Хүнсний ногооны 5 нэр дээр үйлдвэрлэгчийн үнэ алга.
+        Хоосон үнэ «—» гэж үлдэнэ; Excel-д нөхөөд <code>шинэчлэх.bat</code> ажиллуулна.
       </p>
       <p>Эх файл: CPI VS PPI.xlsx · Сар: 2024.01–2026.07 · Нэгж: төгрөг</p>
     </footer>
