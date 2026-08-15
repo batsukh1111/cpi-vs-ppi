@@ -32,17 +32,6 @@ const SHORT = {
   "Дизелийн түлш, 1 литр": "Дизель",
 };
 
-const SPARK_KEYS = [
-  "Yхрийн мах, ястай, 1 кг",
-  "Yхрийн мах, гуяны цул, 1 кг",
-  "Хонины мах, ястай, 1 кг",
-  "Гурил, дээд зэрэг, савласан, 1 кг",
-  'Талх, зүссэн, ууттай, "Мишээл", 600 гр, 1 ш',
-  "Ургамлын тос, савласан, 1 л",
-  "Бензин, А-92, 1 литр",
-  "Дизелийн түлш, 1 литр",
-];
-
 const charts = {};
 let DATA = null;
 let rows = [];
@@ -164,17 +153,16 @@ function destroyChart(id) {
 }
 
 function chartTheme() {
-  Chart.defaults.color = "#9aa3b2";
-  Chart.defaults.borderColor = "rgba(255,255,255,0.07)";
+  Chart.defaults.color = "#6b7280";
+  Chart.defaults.borderColor = "#e5e7eb";
   Chart.defaults.font.family = "'IBM Plex Sans', system-ui, sans-serif";
   Chart.defaults.font.size = 11;
   Chart.defaults.plugins.legend.labels.boxWidth = 10;
   Chart.defaults.plugins.legend.labels.usePointStyle = true;
-  Chart.defaults.plugins.tooltip.backgroundColor = "#171f2a";
-  Chart.defaults.plugins.tooltip.titleColor = "#f3f1ea";
-  Chart.defaults.plugins.tooltip.bodyColor = "#f3f1ea";
-  Chart.defaults.plugins.tooltip.borderColor = "rgba(232,184,109,0.25)";
-  Chart.defaults.plugins.tooltip.borderWidth = 1;
+  Chart.defaults.plugins.tooltip.backgroundColor = "#111827";
+  Chart.defaults.plugins.tooltip.titleColor = "#fff";
+  Chart.defaults.plugins.tooltip.bodyColor = "#fff";
+  Chart.defaults.plugins.tooltip.borderWidth = 0;
 }
 
 function lineOpts(extra = {}) {
@@ -186,10 +174,10 @@ function lineOpts(extra = {}) {
     scales: {
       x: {
         ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 10 },
-        grid: { color: "rgba(255,255,255,0.04)" },
+        grid: { color: "#eef0f3" },
       },
       y: {
-        grid: { color: "rgba(255,255,255,0.05)" },
+        grid: { color: "#eef0f3" },
         ticks: { callback: (v) => fmtMnt(v) },
       },
     },
@@ -259,11 +247,7 @@ function renderOverview() {
           label: "Зөрүү %",
           data: compared.map((r) => +r.markup.toFixed(1)),
           backgroundColor: compared.map((r) =>
-            r.markup >= 50
-              ? "rgba(255,122,114,0.85)"
-              : r.markup >= 0
-                ? "rgba(232,184,109,0.85)"
-                : "rgba(61,214,140,0.8)"
+            r.markup >= 50 ? "#b42318" : r.markup >= 0 ? "#b45309" : "#067647"
           ),
           borderRadius: 4,
           barPercentage: 0.78,
@@ -290,7 +274,7 @@ function renderOverview() {
       },
       scales: {
         x: {
-          grid: { color: "rgba(255,255,255,0.05)" },
+          grid: { color: "#eef0f3" },
           ticks: { callback: (v) => `${v}%` },
         },
         y: { grid: { display: false }, ticks: { font: { size: 10 } } },
@@ -314,7 +298,7 @@ function renderOverview() {
         {
           label: "Дундаж зөрүү %",
           data: catRows.map((c) => +c.m.toFixed(1)),
-          backgroundColor: "rgba(94,224,208,0.75)",
+          backgroundColor: "#0f766e",
           borderRadius: 6,
         },
       ],
@@ -325,7 +309,7 @@ function renderOverview() {
       plugins: { legend: { display: false } },
       scales: {
         x: { ticks: { maxRotation: 35, minRotation: 0, font: { size: 10 } }, grid: { display: false } },
-        y: { ticks: { callback: (v) => `${v}%` }, grid: { color: "rgba(255,255,255,0.05)" } },
+        y: { ticks: { callback: (v) => `${v}%` }, grid: { color: "#eef0f3" } },
       },
     },
   });
@@ -357,9 +341,7 @@ function renderOverview() {
         {
           label: "Зөрүүний өөрчлөлт, п.н.",
           data: spread.map((r) => +r.spreadChg.toFixed(1)),
-          backgroundColor: spread.map((r) =>
-            r.spreadChg >= 0 ? "rgba(255,122,114,0.82)" : "rgba(61,214,140,0.82)"
-          ),
+          backgroundColor: spread.map((r) => (r.spreadChg >= 0 ? "#b42318" : "#067647")),
           borderRadius: 4,
         },
       ],
@@ -373,62 +355,10 @@ function renderOverview() {
         if (els[0]) openProduct(spread[els[0].index].idx);
       },
       scales: {
-        x: { ticks: { callback: (v) => `${v}` }, grid: { color: "rgba(255,255,255,0.05)" } },
+        x: { ticks: { callback: (v) => `${v}` }, grid: { color: "#eef0f3" } },
         y: { grid: { display: false }, ticks: { font: { size: 10 } } },
       },
     },
-  });
-
-  const grid = document.getElementById("sparkGrid");
-  grid.innerHTML = "";
-  SPARK_KEYS.forEach((name) => {
-    const p = DATA.products.find((x) => x.name === name);
-    if (!p) return;
-    const r = rows.find((x) => x.name === name);
-    const el = document.createElement("button");
-    el.type = "button";
-    el.className = "spark";
-    el.innerHTML = `<div class="name">${niceName(name)}</div>
-      <div class="nums"><span>Зах <b>${fmtMnt(r.cpi)}</b></span>
-      <span>Үйлдв. <b>${r.ppi != null ? fmtMnt(r.ppi) : "—"}</b></span></div>
-      <canvas></canvas>
-      <div class="mk ${r.markup != null && r.markup >= 0 ? "chg up" : "chg down"}">${
-        r.markup != null ? fmtPct(r.markup) : "—"
-      }</div>`;
-    grid.appendChild(el);
-    const ctx = el.querySelector("canvas");
-    const c = new Chart(ctx, {
-      type: "line",
-      data: {
-        labels: DATA.months,
-        datasets: [
-          {
-            data: p.cpi,
-            borderColor: "#e8b86d",
-            borderWidth: 1.6,
-            pointRadius: 0,
-            tension: 0.25,
-            fill: false,
-          },
-          {
-            data: p.ppi,
-            borderColor: "#5ee0d0",
-            borderWidth: 1.6,
-            pointRadius: 0,
-            tension: 0.25,
-            fill: false,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { enabled: false } },
-        scales: { x: { display: false }, y: { display: false } },
-      },
-    });
-    charts[`spark-${name}`] = c;
-    el.addEventListener("click", () => openProduct(r.idx));
   });
 
   renderMissing();
@@ -495,8 +425,8 @@ function renderProduct() {
         {
           label: "Зах зээл",
           data: p.cpi,
-          borderColor: "#e8b86d",
-          backgroundColor: "rgba(232,184,109,0.12)",
+          borderColor: "#b45309",
+          backgroundColor: "rgba(180,83,9,0.08)",
           borderWidth: 2.4,
           pointRadius: 2,
           pointHoverRadius: 5,
@@ -506,8 +436,8 @@ function renderProduct() {
         {
           label: "Үйлдвэрлэгч",
           data: p.ppi,
-          borderColor: "#5ee0d0",
-          backgroundColor: "rgba(94,224,208,0.12)",
+          borderColor: "#0f766e",
+          backgroundColor: "rgba(15,118,110,0.08)",
           borderWidth: 2.4,
           pointRadius: 2,
           pointHoverRadius: 5,
@@ -539,8 +469,8 @@ function renderProduct() {
         {
           label: "Зөрүү %",
           data: spread,
-          borderColor: "#ff7a72",
-          backgroundColor: "rgba(255,122,114,0.16)",
+          borderColor: "#b42318",
+          backgroundColor: "rgba(180,35,24,0.1)",
           borderWidth: 2.2,
           pointRadius: 2,
           tension: 0.22,
@@ -557,10 +487,10 @@ function renderProduct() {
         tooltip: { callbacks: { label: (c) => `${c.parsed.y?.toFixed(1)}%` } },
       },
       scales: {
-        x: { ticks: { maxTicksLimit: 10 }, grid: { color: "rgba(255,255,255,0.04)" } },
+        x: { ticks: { maxTicksLimit: 10 }, grid: { color: "#eef0f3" } },
         y: {
           ticks: { callback: (v) => `${v}%` },
-          grid: { color: "rgba(255,255,255,0.05)" },
+          grid: { color: "#eef0f3" },
         },
       },
     },
@@ -575,7 +505,7 @@ function renderProduct() {
         {
           label: "Зах зээл",
           data: indexSeries(p.cpi),
-          borderColor: "#e8b86d",
+          borderColor: "#b45309",
           borderWidth: 2.3,
           pointRadius: 0,
           tension: 0.22,
@@ -583,7 +513,7 @@ function renderProduct() {
         {
           label: "Үйлдвэрлэгч",
           data: indexSeries(p.ppi),
-          borderColor: "#5ee0d0",
+          borderColor: "#0f766e",
           borderWidth: 2.3,
           pointRadius: 0,
           tension: 0.22,
@@ -598,8 +528,8 @@ function renderProduct() {
         tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${c.parsed.y?.toFixed(1)}` } },
       },
       scales: {
-        x: { ticks: { maxTicksLimit: 10 }, grid: { color: "rgba(255,255,255,0.04)" } },
-        y: { grid: { color: "rgba(255,255,255,0.05)" } },
+        x: { ticks: { maxTicksLimit: 10 }, grid: { color: "#eef0f3" } },
+        y: { grid: { color: "#eef0f3" } },
       },
     },
   });
@@ -626,8 +556,8 @@ function renderTrends() {
         {
           label: "Зах зээл",
           data: avgCpi,
-          borderColor: "#e8b86d",
-          backgroundColor: "rgba(232,184,109,0.1)",
+          borderColor: "#b45309",
+          backgroundColor: "rgba(180,83,9,0.08)",
           borderWidth: 2.6,
           pointRadius: 0,
           tension: 0.2,
@@ -636,8 +566,8 @@ function renderTrends() {
         {
           label: "Үйлдвэрлэгч",
           data: avgPpi,
-          borderColor: "#5ee0d0",
-          backgroundColor: "rgba(94,224,208,0.08)",
+          borderColor: "#0f766e",
+          backgroundColor: "rgba(15,118,110,0.08)",
           borderWidth: 2.6,
           pointRadius: 0,
           tension: 0.2,
@@ -653,8 +583,8 @@ function renderTrends() {
         tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${c.parsed.y?.toFixed(1)}` } },
       },
       scales: {
-        x: { ticks: { maxTicksLimit: 10 }, grid: { color: "rgba(255,255,255,0.04)" } },
-        y: { grid: { color: "rgba(255,255,255,0.05)" } },
+        x: { ticks: { maxTicksLimit: 10 }, grid: { color: "#eef0f3" } },
+        y: { grid: { color: "#eef0f3" } },
       },
     },
   });
@@ -670,8 +600,8 @@ function renderTrends() {
         {
           label: "Бүтээгдэхүүн",
           data: pts.map((r) => ({ x: r.ppiYoy, y: r.cpiYoy, r })),
-          backgroundColor: "rgba(232,184,109,0.85)",
-          borderColor: "#e8b86d",
+          backgroundColor: "#b45309",
+          borderColor: "#b45309",
           pointRadius: 6,
           pointHoverRadius: 8,
         },
@@ -682,7 +612,7 @@ function renderTrends() {
             { x: hi, y: hi },
           ],
           type: "line",
-          borderColor: "rgba(255,255,255,0.28)",
+          borderColor: "#9ca3af",
           borderDash: [5, 5],
           pointRadius: 0,
           borderWidth: 1.4,
@@ -710,12 +640,12 @@ function renderTrends() {
         x: {
           title: { display: true, text: "Үйлдвэрлэгч, жилийн %" },
           ticks: { callback: (v) => `${v}%` },
-          grid: { color: "rgba(255,255,255,0.05)" },
+          grid: { color: "#eef0f3" },
         },
         y: {
           title: { display: true, text: "Зах зээл, жилийн %" },
           ticks: { callback: (v) => `${v}%` },
-          grid: { color: "rgba(255,255,255,0.05)" },
+          grid: { color: "#eef0f3" },
         },
       },
     },
@@ -737,7 +667,7 @@ function renderTrends() {
       const cells = p.cpi
         .map((_, i) => {
           const mk = markupAt(p.cpi, p.ppi, i);
-          if (mk == null) return `<td class="cell" style="background:#1a2230;color:#6b7280">·</td>`;
+          if (mk == null) return `<td class="cell" style="background:#f3f4f6;color:#9ca3af">·</td>`;
           const { bg, fg } = heatColor(mk);
           return `<td class="cell" style="background:${bg};color:${fg}" title="${monthLabel(DATA.months[i])}: ${mk.toFixed(1)}%">${mk >= 100 ? Math.round(mk) : mk.toFixed(0)}</td>`;
         })
@@ -750,11 +680,11 @@ function renderTrends() {
 }
 
 function heatColor(mk) {
-  if (mk < 0) return { bg: "#3dd68c", fg: "#062114" };
-  if (mk < 15) return { bg: "#c9b27a", fg: "#1a1308" };
-  if (mk < 40) return { bg: "#e8b86d", fg: "#1a1308" };
-  if (mk < 80) return { bg: "#e8896a", fg: "#1a0d08" };
-  return { bg: "#ff7a72", fg: "#2a0b09" };
+  if (mk < 0) return { bg: "#bbf7d0", fg: "#14532d" };
+  if (mk < 15) return { bg: "#fde68a", fg: "#78350f" };
+  if (mk < 40) return { bg: "#fdba74", fg: "#7c2d12" };
+  if (mk < 80) return { bg: "#fb923c", fg: "#431407" };
+  return { bg: "#ef4444", fg: "#fff" };
 }
 
 function renderTable() {
