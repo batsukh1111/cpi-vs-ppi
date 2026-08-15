@@ -2,13 +2,9 @@
 <html lang="mn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
-  <title>Зах зээлийн үнэ vs үйлдвэрлэгчийн үнэ — гол нэрийн бараа</title>
-  <meta name="description" content="Гол нэрийн барааны зах зээлийн (хэрэглээний) үнэ болон үйлдвэрлэгчийн үнийн харьцуулалт, зөрүү, чиг хандлага. 2024.01–2026.07." />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Зах зээл vs үйлдвэрлэгч</title>
   <meta name="theme-color" content="#07090d" />
-  <meta property="og:title" content="Зах зээлийн үнэ vs үйлдвэрлэгчийн үнэ" />
-  <meta property="og:description" content="Гол нэрийн барааны хэрэглээний болон үйлдвэрлэгчийн үнийн харьцуулалт" />
-  <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,32 +17,20 @@
       <div class="brand-icon" aria-hidden="true">₮</div>
       <div>
         <h1>Зах зээл <span>vs</span> үйлдвэрлэгч</h1>
-        <p>Гол нэрийн барааны үнийн харьцуулалт</p>
+        <p id="lastUpdated">2024.01 — 2026.07</p>
       </div>
     </div>
-    <div class="badges">
-      <span class="badge ver">2024.01 — 2026.07</span>
-      <span class="badge src">ХҮИ · ҮҮИ</span>
-      <span class="badge live">Сар бүр</span>
-    </div>
     <div class="search-wrap">
-      <label class="sr-only" for="globalSearch">Бүтээгдэхүүн хайх</label>
-      <input type="search" id="globalSearch" placeholder="Мах, гурил, бензин…" autocomplete="off" />
+      <label class="sr-only" for="globalSearch">Хайх</label>
+      <input type="search" id="globalSearch" placeholder="Хайх…" autocomplete="off" />
       <div class="search-results" id="searchResults" hidden></div>
     </div>
     <div class="header-meta">
-      <span id="lastUpdated">Сүүлийн сар: 2026.07</span>
-      <button class="btn" id="btnCsv" type="button">⬇ CSV</button>
+      <button class="btn" id="btnCsv" type="button">CSV</button>
     </div>
   </header>
 
   <div class="wrap">
-    <section class="hero">
-      <p class="eyebrow">Тойм мэдээлэл · 2026 оны 7 дугаар сар</p>
-      <p class="briefing-meta" id="briefingMeta"></p>
-      <p class="briefing-text" id="briefingText">Өгөгдөл уншиж байна…</p>
-    </section>
-
     <div class="kpi-grid" id="kpiGrid"></div>
 
     <div class="tabs" role="tablist">
@@ -59,24 +43,22 @@
     <section class="panel active" id="panel-overview">
       <div class="grid-2">
         <div class="card">
-          <h2>Зах зээл / үйлдвэрлэгч зөрүү <span class="hint">сүүлийн сар, % · (зах − үйлдв.) / үйлдв.</span></h2>
+          <h2>Зөрүү %</h2>
           <div class="chart-box lg"><canvas id="chartMarkup"></canvas></div>
         </div>
         <div class="card">
-          <h2>Ангиллаар дундаж зөрүү <span class="hint">харьцуулсан бараанууд</span></h2>
+          <h2>Ангилал</h2>
           <div class="chart-box"><canvas id="chartCat"></canvas></div>
-          <ul class="legend-notes" id="catNotes"></ul>
         </div>
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <h2>Зөрүү хамгийн өргөн / нарийн <span class="hint">2026.07</span></h2>
+          <h2>Зөрүү</h2>
           <div class="table-wrap table-h-md">
             <table class="data" id="topGapTable">
               <thead>
                 <tr>
-                  <th>#</th>
                   <th>Бүтээгдэхүүн</th>
                   <th class="num">Зах зээл</th>
                   <th class="num">Үйлдвэрлэгч</th>
@@ -88,18 +70,18 @@
           </div>
         </div>
         <div class="card">
-          <h2>Сүүлийн 12 сард зөрүү хэр өөрчлөгдөв <span class="hint">п.н.</span></h2>
+          <h2>12 сар, п.н.</h2>
           <div class="chart-box"><canvas id="chartSpreadChg"></canvas></div>
         </div>
       </div>
 
       <div class="card" id="missingCard" hidden>
-        <h2>Үнэ нөхөхөөр хүлээгдэж буй <span class="hint">Excel-д нөхөөд шинэчлэх.bat дар — график автоматаар орно</span></h2>
+        <h2>Дутуу</h2>
         <div class="missing-list" id="missingList"></div>
       </div>
 
       <div class="card">
-        <h2>Гол нэрүүд · сүүлийн түвшин</h2>
+        <h2>Гол нэр</h2>
         <div class="spark-grid" id="sparkGrid"></div>
       </div>
     </section>
@@ -115,24 +97,22 @@
           <select id="productSelect"></select>
         </div>
       </div>
-      <div class="chip-row" id="productChips"></div>
 
       <div class="stat-row" id="productStats"></div>
-      <p class="insight" id="productInsight"></p>
 
       <div class="grid-2">
         <div class="card">
-          <h2>Үнийн түвшин <span class="hint">төгрөг</span></h2>
+          <h2>Үнэ</h2>
           <div class="chart-box lg"><canvas id="chartPrice"></canvas></div>
         </div>
         <div class="card">
-          <h2>Зөрүүний хандлага <span class="hint">зах зээл үйлдвэрлэгчээс хэдэн хувь өндөр</span></h2>
+          <h2>Зөрүү %</h2>
           <div class="chart-box lg"><canvas id="chartSpread"></canvas></div>
         </div>
       </div>
 
       <div class="card">
-        <h2>Индекс (2024.01 = 100) <span class="hint">аль үнэ хурдан өссөн бэ</span></h2>
+        <h2>Индекс, 2024.01=100</h2>
         <div class="chart-box"><canvas id="chartIndex"></canvas></div>
       </div>
     </section>
@@ -140,27 +120,24 @@
     <section class="panel" id="panel-trend">
       <div class="grid-2">
         <div class="card">
-          <h2>Дундаж индекс (2024.01 = 100) <span class="hint" id="avgIndexHint">хоёр үнэтэй барааны дундаж</span></h2>
+          <h2>Дундаж индекс</h2>
           <div class="chart-box lg"><canvas id="chartAvgIndex"></canvas></div>
         </div>
         <div class="card">
-          <h2>12 сарын өөрчлөлт: үйлдвэрлэгч → зах зээл <span class="hint">шугамаас дээш = зах зээл илүү хурдан өссөн</span></h2>
+          <h2>Жилийн өсөлт</h2>
           <div class="chart-box lg"><canvas id="chartPass"></canvas></div>
         </div>
       </div>
 
       <div class="card">
-        <h2>Зөрүүний дулааны зураг <span class="hint">улаан = зах зээл үйлдвэрлэгчээс өндөр</span></h2>
+        <h2>Дулааны зураг</h2>
         <div class="heat-wrap" id="heatmap"></div>
       </div>
     </section>
 
     <section class="panel" id="panel-table">
       <div class="card">
-        <h2>
-          Бүх бараа · 2026.07
-          <span class="hint" id="tableHint"></span>
-        </h2>
+        <h2>Хүснэгт</h2>
         <div class="table-wrap">
           <table class="data" id="allTable">
             <thead>
@@ -171,8 +148,8 @@
                 <th class="num" data-sort="ppi">Үйлдвэрлэгч</th>
                 <th class="num" data-sort="gap">Зөрүү ₮</th>
                 <th class="num" data-sort="markup">Зөрүү %</th>
-                <th class="num" data-sort="cpiYoy">Зах зээл, жилийн</th>
-                <th class="num" data-sort="ppiYoy">Үйлдвэрлэгч, жилийн</th>
+                <th class="num" data-sort="cpiYoy">Зах, жил</th>
+                <th class="num" data-sort="ppiYoy">Үйлдв., жил</th>
                 <th class="num" data-sort="spreadChg">Зөрүү, 12 сар</th>
               </tr>
             </thead>
@@ -181,16 +158,6 @@
         </div>
       </div>
     </section>
-
-    <footer class="foot">
-      <p>
-        <b>Зах зээлийн үнэ</b> — хэрэглээний үнэ (ХҮИ-ийн судалгааны дундаж).
-        <b>Үйлдвэрлэгчийн үнэ</b> — үйлдвэрлэгчээс гарч буй үнэ.
-        Зөрүү % = (зах зээл − үйлдвэрлэгч) / үйлдвэрлэгч × 100.
-        Хоосон үнэ «—» гэж үлдэнэ; Excel-д нөхөөд <code>шинэчлэх.bat</code> ажиллуулна.
-      </p>
-      <p>Эх файл: CPI VS PPI.xlsx · Сар: 2024.01–2026.07 · Нэгж: төгрөг</p>
-    </footer>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>

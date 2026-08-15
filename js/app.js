@@ -212,19 +212,12 @@ function setTab(name) {
   });
 }
 
-function syncChips() {
-  document.querySelectorAll("#productChips .chip").forEach((c) => {
-    c.classList.toggle("active", +c.dataset.idx === selected);
-  });
-}
-
 function openProduct(idx) {
   selected = idx;
   const catEl = document.getElementById("catFilter");
   catEl.value = "Бүгд";
   fillProductSelect();
   document.getElementById("productSelect").value = String(idx);
-  syncChips();
   renderProduct();
   setTab("product");
 }
@@ -233,80 +226,25 @@ function renderKpis() {
   const compared = rows.filter((r) => r.markup != null);
   const incomplete = rows.filter((r) => r.incomplete);
   const med = median(compared.map((r) => r.markup));
-  const above = compared.filter((r) => r.markup > 0).length;
   const widened = compared.filter((r) => r.spreadChg != null && r.spreadChg > 1).length;
-  const narrowed = compared.filter((r) => r.spreadChg != null && r.spreadChg < -1).length;
   const top = [...compared].sort((a, b) => b.markup - a.markup)[0];
   const meat = rows.find((r) => r.name.startsWith("Yхрийн мах, ястай"));
 
   const items = [
-    {
-      label: "Харьцуулсан бараа",
-      value: `${compared.length}`,
-      sub: `нийт ${rows.length} нэр` + (incomplete.length ? ` · ${incomplete.length} нэр дутуу` : ""),
-    },
-    {
-      label: "Медиан зөрүү",
-      value: fmtPct(med),
-      sub: `зах зээл үйлдвэрлэгчээс өндөр`,
-    },
-    {
-      label: "Зах зээл > үйлдвэрлэгч",
-      value: `${above} / ${compared.length}`,
-      sub: `${compared.length - above} нэр дээр зах зээл хямд`,
-    },
-    {
-      label: "Хамгийн өргөн зөрүү",
-      value: top ? fmtPct(top.markup) : "—",
-      sub: top ? top.short : "",
-    },
-    {
-      label: "Үхрийн ястай мах",
-      value: meat ? fmtPct(meat.markup) : "—",
-      sub: meat ? `зах ${fmtMnt(meat.cpi)} · үйлдв. ${fmtMnt(meat.ppi)}` : "",
-    },
-    {
-      label: "12 сард зөрүү",
-      value: `+${widened} / −${narrowed}`,
-      sub: "өргөссөн / нарийссан (1 п.н.+)",
-    },
+    { label: "Бараа", value: `${compared.length}` },
+    { label: "Медиан зөрүү", value: fmtPct(med) },
+    { label: top ? top.short : "Хамгийн өндөр", value: top ? fmtPct(top.markup) : "—" },
+    { label: "Үхрийн мах", value: meat ? fmtPct(meat.markup) : "—" },
+    { label: "12 сар ↑ / ↓", value: `${widened} / ${narrowed}` },
+    { label: "Дутуу", value: `${incomplete.length}` },
   ];
 
   document.getElementById("kpiGrid").innerHTML = items
     .map(
       (k) => `<article class="kpi"><div class="label">${k.label}</div>
-        <div class="value">${k.value}</div>
-        <div class="sub">${k.sub}</div></article>`
+        <div class="value">${k.value}</div></article>`
     )
     .join("");
-}
-
-function renderBriefing() {
-  const compared = rows.filter((r) => r.markup != null);
-  const med = median(compared.map((r) => r.markup));
-  const tops = [...compared].sort((a, b) => b.markup - a.markup).slice(0, 4);
-  const meat = rows.find((r) => r.name.startsWith("Yхрийн мах, ястай"));
-  const meatCpiYoy = meat?.cpiYoy;
-  const meatPpiYoy = meat?.ppiYoy;
-  const last = monthLabel(DATA.months[DATA.months.length - 1]);
-  const incomplete = rows.filter((r) => r.incomplete);
-  document.getElementById("briefingMeta").textContent =
-    `${DATA.months[0].replace("-", ".")}–${last} · ${compared.length} барааг харьцуулсан` +
-    (incomplete.length ? ` · ${incomplete.length} нэр дээр үнэ дутуу` : "") +
-    ` · нэгж: төгрөг`;
-  const topStr = tops.map((t) => `${t.short} (${fmtPct(t.markup)})`).join(", ");
-  const missNote = incomplete.length
-    ? ` ${incomplete.length} бараанд үнэ хараахан ороогүй — Excel-д нөхөхөд график автоматаар нэмэгдэнэ.`
-    : "";
-  document.getElementById("briefingText").innerHTML =
-    `${last}-д харьцуулсан барааны <b>медиа зөрүү ${fmtPct(med)}</b>. ` +
-    `Зах зээлийн үнэ үйлдвэрлэгчээс хамгийн ихээр ${topStr} дээр өндөр. ` +
-    (meat
-      ? `Үхрийн ястай махны зөрүү <b>${fmtPct(meat.markup)}</b> (зах ${fmtMnt(meat.cpi)}₮, үйлдвэрлэгч ${fmtMnt(meat.ppi)}₮` +
-        (meatCpiYoy != null ? `; зах зээл жилийн ${fmtPct(meatCpiYoy)}, үйлдвэрлэгч ${fmtPct(meatPpiYoy)}` : "") +
-        `).`
-      : "") +
-    missNote;
 }
 
 function renderOverview() {
@@ -391,19 +329,11 @@ function renderOverview() {
       },
     },
   });
-  document.getElementById("catNotes").innerHTML = catRows
-    .map((c) => `<li>${c.k}: дундаж ${fmtPct(c.m)} · ${c.n} бараа</li>`)
-    .join("");
-
   const ranked = [...compared].sort((a, b) => b.markup - a.markup);
-  const show = [...ranked.slice(0, 6), ...ranked.slice(-3)];
-  const seen = new Set();
-  const uniq = show.filter((r) => (seen.has(r.idx) ? false : seen.add(r.idx)));
-  document.querySelector("#topGapTable tbody").innerHTML = uniq
-    .map((r, i) => {
+  document.querySelector("#topGapTable tbody").innerHTML = ranked
+    .map((r) => {
       const cls = r.markup >= 0 ? "up" : "down";
       return `<tr data-idx="${r.idx}">
-        <td>${i + 1}</td>
         <td>${r.short}</td>
         <td class="num">${fmtMnt(r.cpi)}</td>
         <td class="num">${fmtMnt(r.ppi)}</td>
@@ -463,7 +393,7 @@ function renderOverview() {
       <span>Үйлдв. <b>${r.ppi != null ? fmtMnt(r.ppi) : "—"}</b></span></div>
       <canvas></canvas>
       <div class="mk ${r.markup != null && r.markup >= 0 ? "chg up" : "chg down"}">${
-        r.markup != null ? `зөрүү ${fmtPct(r.markup)}` : "ҮҮИ алга"
+        r.markup != null ? fmtPct(r.markup) : "—"
       }</div>`;
     grid.appendChild(el);
     const ctx = el.querySelector("canvas");
@@ -504,15 +434,6 @@ function renderOverview() {
   renderMissing();
 }
 
-function missWhy(r) {
-  const parts = [];
-  if (!r.hasCpi) parts.push("зах зээлийн үнэ алга");
-  else if (r.cpiMonths < DATA.months.length) parts.push(`зах ${r.cpiMonths}/${DATA.months.length} сар`);
-  if (!r.hasPpi) parts.push("үйлдвэрлэгчийн үнэ алга");
-  else if (r.ppiMonths < DATA.months.length) parts.push(`үйлдв. ${r.ppiMonths}/${DATA.months.length} сар`);
-  return parts.join(" · ");
-}
-
 function renderMissing() {
   const card = document.getElementById("missingCard");
   const box = document.getElementById("missingList");
@@ -524,12 +445,7 @@ function renderMissing() {
   }
   card.hidden = false;
   box.innerHTML = miss
-    .map(
-      (r) => `<button type="button" class="miss" data-idx="${r.idx}">
-        <span class="n">${r.short}</span>
-        <span class="w">${missWhy(r)}</span>
-      </button>`
-    )
+    .map((r) => `<button type="button" class="miss" data-idx="${r.idx}"><span class="n">${r.short}</span></button>`)
     .join("");
   box.querySelectorAll(".miss").forEach((btn) => {
     btn.addEventListener("click", () => openProduct(+btn.dataset.idx));
@@ -544,8 +460,7 @@ function fillProductSelect() {
     .filter((x) => cat === "Бүгд" || x.p.category === cat);
   sel.innerHTML = list
     .map((x) => {
-      const gap = !x.p.hasCpi || !x.p.hasPpi ? " (дутуу)" : "";
-      return `<option value="${x.i}">${niceName(x.p.name)}${gap}</option>`;
+      return `<option value="${x.i}">${niceName(x.p.name)}</option>`;
     })
     .join("");
   if (![...sel.options].some((o) => +o.value === selected)) {
@@ -561,44 +476,15 @@ function renderProduct() {
   const months = DATA.months.map(monthLabel);
 
   document.getElementById("productStats").innerHTML = [
-    ["Зах зээлийн үнэ", `${fmtMnt(r.cpi)} ₮`, `сар ${fmtPct(r.cpiMom)} · жил ${fmtPct(r.cpiYoy)}`],
-    ["Үйлдвэрлэгчийн үнэ", r.ppi != null ? `${fmtMnt(r.ppi)} ₮` : "алга", `сар ${fmtPct(r.ppiMom)} · жил ${fmtPct(r.ppiYoy)}`],
-    ["Зөрүү", r.gap != null ? `${fmtMnt(r.gap)} ₮` : "—", r.markup != null ? fmtPct(r.markup) : "харьцуулах ҮҮИ алга"],
-    ["Зөрүү, 12 сар", r.spreadChg != null ? `${r.spreadChg >= 0 ? "+" : ""}${r.spreadChg.toFixed(1)} п.н.` : "—",
-      r.spreadChg == null ? "" : r.spreadChg > 1 ? "өргөссөн" : r.spreadChg < -1 ? "нарийссан" : "тогтвортой"],
+    ["Зах зээл", r.cpi != null ? `${fmtMnt(r.cpi)} ₮` : "—", fmtPct(r.cpiYoy)],
+    ["Үйлдвэрлэгч", r.ppi != null ? `${fmtMnt(r.ppi)} ₮` : "—", fmtPct(r.ppiYoy)],
+    ["Зөрүү", r.gap != null ? `${fmtMnt(r.gap)} ₮` : "—", fmtPct(r.markup)],
+    ["12 сар", r.spreadChg != null ? `${r.spreadChg >= 0 ? "+" : ""}${r.spreadChg.toFixed(1)} п.н.` : "—", ""],
   ]
     .map(
       ([k, v, s]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`
     )
     .join("");
-
-  let insight;
-  if (r.markup == null) {
-    insight = `${r.short}: зах зээлийн үнэ ${fmtMnt(r.cpi)}₮ (жилийн ${fmtPct(r.cpiYoy)}). Үйлдвэрлэгчийн үнэ энэ нэр дээр алга тул зөрүү тооцоогүй.`;
-  } else {
-    const dir =
-      r.spreadChg == null
-        ? ""
-        : r.spreadChg > 1
-          ? ` Сүүлийн 12 сард зөрүү ${r.spreadChg.toFixed(1)} пунктээр өргөссөн — зах зээл үйлдвэрлэгчээс хурдан өссөн.`
-          : r.spreadChg < -1
-            ? ` Сүүлийн 12 сард зөрүү ${Math.abs(r.spreadChg).toFixed(1)} пунктээр нарийссан.`
-            : " Сүүлийн 12 сард зөрүү харьцангуй тогтвортой.";
-    const who =
-      r.cpiYoy != null && r.ppiYoy != null
-        ? r.cpiYoy > r.ppiYoy + 1
-          ? " Жилийн дүнгээр зах зээлийн үнэ үйлдвэрлэгчийн үнээс илүү хурдан өсчээ."
-          : r.ppiYoy > r.cpiYoy + 1
-            ? " Жилийн дүнгээр үйлдвэрлэгчийн үнэ зах зээлээс илүү хурдан өсчээ."
-            : " Жилийн өсөлт хоёр талд ойролцоо."
-        : "";
-    insight =
-      `${r.short}: зах зээлийн үнэ үйлдвэрлэгчийн үнээс <b>${fmtPct(r.markup)}</b> ` +
-      `(${fmtMnt(r.gap)}₮) ${r.markup >= 0 ? "өндөр" : "бага"}.` +
-      dir +
-      who;
-  }
-  document.getElementById("productInsight").innerHTML = insight;
 
   destroyChart("price");
   charts.price = new Chart(document.getElementById("chartPrice"), {
@@ -607,7 +493,7 @@ function renderProduct() {
       labels: months,
       datasets: [
         {
-          label: "Зах зээл (ХҮИ)",
+          label: "Зах зээл",
           data: p.cpi,
           borderColor: "#e8b86d",
           backgroundColor: "rgba(232,184,109,0.12)",
@@ -618,7 +504,7 @@ function renderProduct() {
           fill: false,
         },
         {
-          label: "Үйлдвэрлэгч (ҮҮИ)",
+          label: "Үйлдвэрлэгч",
           data: p.ppi,
           borderColor: "#5ee0d0",
           backgroundColor: "rgba(94,224,208,0.12)",
@@ -687,7 +573,7 @@ function renderProduct() {
       labels: months,
       datasets: [
         {
-          label: "Зах зээл индекс",
+          label: "Зах зээл",
           data: indexSeries(p.cpi),
           borderColor: "#e8b86d",
           borderWidth: 2.3,
@@ -695,7 +581,7 @@ function renderProduct() {
           tension: 0.22,
         },
         {
-          label: "Үйлдвэрлэгч индекс",
+          label: "Үйлдвэрлэгч",
           data: indexSeries(p.ppi),
           borderColor: "#5ee0d0",
           borderWidth: 2.3,
@@ -722,8 +608,6 @@ function renderProduct() {
 function renderTrends() {
   const months = DATA.months.map(monthLabel);
   const paired = DATA.products.filter((p) => p.hasPpi && p.hasCpi);
-  const hint = document.getElementById("avgIndexHint");
-  if (hint) hint.textContent = `хоёр үнэтэй ${paired.length} барааны дундаж`;
   const avgCpi = DATA.months.map((_, i) => {
     const xs = paired.map((p) => indexSeries(p.cpi)[i]).filter((v) => v != null);
     return xs.length ? xs.reduce((s, v) => s + v, 0) / xs.length : null;
@@ -740,7 +624,7 @@ function renderTrends() {
       labels: months,
       datasets: [
         {
-          label: "Зах зээлийн дундаж индекс",
+          label: "Зах зээл",
           data: avgCpi,
           borderColor: "#e8b86d",
           backgroundColor: "rgba(232,184,109,0.1)",
@@ -750,7 +634,7 @@ function renderTrends() {
           fill: true,
         },
         {
-          label: "Үйлдвэрлэгчийн дундаж индекс",
+          label: "Үйлдвэрлэгч",
           data: avgPpi,
           borderColor: "#5ee0d0",
           backgroundColor: "rgba(94,224,208,0.08)",
@@ -886,9 +770,8 @@ function renderTable() {
   document.querySelector("#allTable tbody").innerHTML = sorted
     .map((r) => {
       const mkCls = r.markup == null ? "flat" : r.markup >= 0 ? "up" : "down";
-      const st = r.incomplete ? ` <span class="status-pill">дутуу</span>` : "";
       return `<tr data-idx="${r.idx}">
-        <td>${r.short}${st}</td>
+        <td>${r.short}</td>
         <td>${r.category}</td>
         <td class="num">${fmtMnt(r.cpi)}</td>
         <td class="num">${r.ppi != null ? fmtMnt(r.ppi) : "—"}</td>
@@ -905,7 +788,6 @@ function renderTable() {
   document.querySelectorAll("#allTable tbody tr").forEach((tr) => {
     tr.addEventListener("click", () => openProduct(+tr.dataset.idx));
   });
-  document.getElementById("tableHint").textContent = "мөр дарахад график нээнэ";
 }
 
 function clsChg(n) {
@@ -1011,26 +893,6 @@ function bindUi() {
   });
   document.getElementById("productSelect").addEventListener("change", (e) => {
     selected = +e.target.value;
-    syncChips();
-    renderProduct();
-  });
-
-  const chips = document.getElementById("productChips");
-  chips.innerHTML = DATA.products
-    .map((p, i) => {
-      const miss = !p.hasCpi || !p.hasPpi ? " incomplete" : "";
-      const on = i === selected ? " active" : "";
-      return `<button type="button" class="chip${on}${miss}" data-idx="${i}">${niceName(p.name)}</button>`;
-    })
-    .join("");
-  chips.addEventListener("click", (e) => {
-    const btn = e.target.closest(".chip");
-    if (!btn) return;
-    selected = +btn.dataset.idx;
-    document.getElementById("catFilter").value = "Бүгд";
-    fillProductSelect();
-    document.getElementById("productSelect").value = String(selected);
-    chips.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", +c.dataset.idx === selected));
     renderProduct();
   });
 
@@ -1063,8 +925,7 @@ async function init() {
   DATA = await loadData();
   rows = buildRows();
   document.getElementById("lastUpdated").textContent =
-    `Сүүлийн сар: ${monthLabel(DATA.months[DATA.months.length - 1])}`;
-  renderBriefing();
+    `${monthLabel(DATA.months[0])} — ${monthLabel(DATA.months[DATA.months.length - 1])}`;
   renderKpis();
   bindUi();
   renderOverview();
@@ -1074,7 +935,5 @@ async function init() {
 }
 
 init().catch((err) => {
-  document.getElementById("briefingText").textContent =
-    "Өгөгдөл уншиж чадсангүй. Файлыг вэб серверээр нээнэ үү (GitHub Pages эсвэл python -m http.server).";
   console.error(err);
 });
