@@ -113,7 +113,11 @@ out = Path(__file__).resolve().parent / "cpi-vs-ppi-dashboard" / "data" / "price
 if not out.parent.exists():
     out = Path(__file__).resolve().parent / "data" / "prices.json"
 out.parent.mkdir(parents=True, exist_ok=True)
-out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+text = json.dumps(payload, ensure_ascii=False, indent=2)
+out.write_text(text, encoding="utf-8")
+js = out.parent.parent / "js" / "data.js"
+if js.parent.exists():
+    js.write_text("window.PRICE_DATA = " + text + ";\n", encoding="utf-8")
 
 print("months", n, cpi_months[0], "->", cpi_months[-1])
 print("products", len(products))

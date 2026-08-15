@@ -994,11 +994,16 @@ function bindUi() {
   if (["overview", "product", "trend", "table"].includes(hash)) setTab(hash);
 }
 
-async function init() {
-  chartTheme();
+async function loadData() {
+  if (window.PRICE_DATA) return window.PRICE_DATA;
   const res = await fetch("data/prices.json");
   if (!res.ok) throw new Error("prices.json уншигдсангүй");
-  DATA = await res.json();
+  return res.json();
+}
+
+async function init() {
+  chartTheme();
+  DATA = await loadData();
   rows = buildRows();
   document.getElementById("lastUpdated").textContent =
     `Сүүлийн сар: ${monthLabel(DATA.months[DATA.months.length - 1])}`;
